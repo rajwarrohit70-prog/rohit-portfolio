@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta name="google-site-verification" content="88rSLKn5qNad2tDv4CGHPpwuts-cWIyKqmrjnN5Ykao" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1220">
+<title>Photo & Signature Resizer – SSC / UPSC / Railway / Bihar Police</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{overflow-x:hidden}
+  body{
+    margin:0;padding:14px;min-height:100vh;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:linear-gradient(160deg,#0b1220,#111c33 45%,#0b1220);
+    color:#e6edf7;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-size:1.32rem;margin:0 0 5px;text-align:center;letter-spacing:.2px}
+  .sub{text-align:center;font-size:.78rem;color:#8fa3bf;margin:0 0 15px}
+  .card{
+    background:rgba(255,255,255,.055);
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:14px;padding:14px;margin-bottom:12px;
+  }
+  label{display:block;font-size:.76rem;color:#9fb3cc;margin-bottom:7px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+  select,input[type=number]{
+    width:100%;padding:12px;border-radius:10px;
+    border:1px solid rgba(255,255,255,.14);
+    background:#0e1a2b;color:#e6edf7;font-size:.95rem;
+    outline:none;appearance:none;-webkit-appearance:none;
+  }
+  select{background-image:linear-gradient(45deg,transparent 50%,#6b7f99 50%),linear-gradient(135deg,#6b7f99 50%,transparent 50%);background-position:calc(100% - 18px) 20px,calc(100% - 13px) 20px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:38px}
+  select:focus,input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.18)}
+  .tabs{display:flex;gap:6px;margin-bottom:12px;background:rgba(255,255,255,.05);padding:5px;border-radius:13px;border:1px solid rgba(255,255,255,.09)}
+  .tab{flex:1;padding:12px 6px;border:0;border-radius:9px;background:transparent;color:#9fb3cc;font-weight:800;font-size:.88rem;cursor:pointer;transition:.18s}
+  .tab.active{background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;box-shadow:0 5px 16px rgba(37,99,235,.42)}
+  .drop{
+    border:2px dashed rgba(255,255,255,.22);border-radius:12px;padding:28px 14px;
+    text-align:center;cursor:pointer;transition:.2s;color:#9fb3cc;font-size:.9rem;font-weight:600;
+  }
+  .drop:hover,.drop.over{border-color:#3b82f6;background:rgba(59,130,246,.09);color:#cfe2ff}
+  .specs{font-size:.78rem;color:#7ee0a8;margin-top:9px;font-weight:700}
+  .row{display:flex;gap:9px}
+  .row>div{flex:1;min-width:0}
+  .btn{
+    width:100%;padding:14px;border:0;border-radius:12px;font-size:1rem;font-weight:800;
+    cursor:pointer;background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;
+    box-shadow:0 6px 18px rgba(34,197,94,.3);transition:.15s;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
+  .btn.ghost{background:rgba(255,255,255,.08);box-shadow:none;color:#cbd5e1;font-size:.9rem}
+  #preview{display:block;max-width:100%;max-height:270px;object-fit:contain;border-radius:10px;margin:0 auto 12px;background:#fff;padding:4px}
+  .hide{display:none!important}
+  .note{font-size:.71rem;color:#7f8ea3;text-align:center;margin:10px 0 0;line-height:1.5}
+  .mt{margin-top:11px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>📸 Photo &amp; Signature Resizer</h1>
+  <p class="sub">SSC • UPSC • Railway • Bihar Police — JPG me turant download</p>
+
+  <div class="tabs">
+    <button class="tab active" id="tabPhoto" type="button">📷 Photo</button>
+    <button class="tab" id="tabSign" type="button">✍️ Signature</button>
+  </div>
+
+  <div class="card">
+    <label for="preset">Exam / Preset Chunein</label>
+    <select id="preset"></select>
+    <div class="specs" id="specs">—</div>
+  </div>
+
+  <div class="card">
+    <label>Image Chunein</label>
+    <div class="drop" id="drop">📁 Tap karein ya image drag &amp; drop karein</div>
+    <input type="file" id="file" accept="image/*" hidden>
+    <div class="specs" id="fileInfo" style="color:#8fa3bf;font-weight:500"></div>
+  </div>
+
+  <div class="card">
+    <button class="btn ghost" id="advToggle" type="button">⚙️ Advanced Settings</button>
+    <div id="adv" class="hide mt">
+      <div class="row">
+        <div><label>Width (px)</label><input type="number" id="wIn" min="20" max="4000" value="276"></div>
+        <div><label>Height (px)</label><input type="number" id="hIn" min="20" max="4000" value="354"></div>
+      </div>
+      <div class="row mt">
+        <div><label>Min KB</label><input type="number" id="minIn" min="1" max="5000" value="20"></div>
+        <div><label>Max KB</label><input type="number" id="maxIn" min="1" max="5000" value="50"></div>
+      </div>
+      <div class="mt">
+        <label>Fit Mode</label>
+        <select id="fitSel">
+          <option value="cover">Cover – Crop karke fill (Photo ke liye)</option>
+          <option value="contain">Contain – Pura image (Signature ke liye)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card hide" id="resultCard">
+    <img id="preview" alt="Preview">
+    <div class="specs" id="info" style="color:#7ee0a8;margin-bottom:12px;line-height:1.6"></div>
+    <button class="btn" id="dlBtn" type="button">⬇️ Download JPG</button>
+    <p class="note">Mobile me download na ho to image ko long-press karke "Save image" karein.</p>
+  </div>
+
+  <p class="note">⚠️ Size/dimension official notification ke hisab se verify kar lein. Ye tool sirf help ke liye hai.</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===================== PRESETS ===================== */
+  const PRESETS = {
+    photo: {
+      ssc:    {label:"SSC (CGL / CHSL / MTS)",       w:276, h:354, min:20, max:50,  fit:"cover"},
+      upsc:   {label:"UPSC (IAS / IPS / NDA)",       w:350, h:450, min:20, max:300, fit:"cover"},
+      rrb:    {label:"Railway RRB (NTPC / Group D)", w:276, h:354, min:15, max:40,  fit:"cover"},
+      bp:     {label:"Bihar Police (CSBC)",          w:276, h:354, min:20, max:50,  fit:"cover"},
+      custom: {label:"Custom Size",                  w:276, h:354, min:20, max:50,  fit:"cover"}
+    },
+    signature: {
+      ssc:    {label:"SSC Signature",           w:315, h:157, min:10, max:20,  fit:"contain"},
+      upsc:   {label:"UPSC Signature",          w:315, h:157, min:20, max:300, fit:"contain"},
+      rrb:    {label:"Railway Signature",       w:315, h:157, min:10, max:40,  fit:"contain"},
+      bp:     {label:"Bihar Police Signature",  w:315, h:157, min:10, max:20,  fit:"contain"},
+      custom: {label:"Custom Size",             w:315, h:157, min:10, max:20,  fit:"contain"}
+    }
+  };
+
+  /* ===================== ELEMENTS ===================== */
+  const $ = id => document.getElementById(id);
+  const el = {
+    tabPhoto:$("tabPhoto"), tabSign:$("tabSign"),
+    preset:$("preset"), specs:$("specs"),
+    drop:$("drop"), file:$("file"), fileInfo:$("fileInfo"),
+    advToggle:$("advToggle"), adv:$("adv"),
+    wIn:$("wIn"), hIn:$("hIn"), minIn:$("minIn"), maxIn:$("maxIn"), fitSel:$("fitSel"),
+    resultCard:$("resultCard"), preview:$("preview"), info:$("info"), dlBtn:$("dlBtn")
+  };
+
+  /* ===================== STATE ===================== */
+  let mode = "photo";
+  let lastExam = "ssc";
+  let sourceImg = null;
+  let lastRes = null;
+  let busy = false;
+  let pending = false;
+  let previewURL = null;
+
+  /* ===================== HELPERS ===================== */
+  const clamp = (v,a,b) => {
+    v = parseFloat(v);
+    if(!isFinite(v)) v = a;
+    return Math.min(b, Math.max(a, Math.round(v)));
+  };
+  const toBlob = (canvas, q) => new Promise(res => {
+    canvas.toBlob(b => res(b), "image/jpeg", q);
+  });
+
+  /* ===================== PRESET UI ===================== */
+  function fillPresets(){
+    el.preset.innerHTML = "";
+    Object.keys(PRESETS[mode]).forEach(k => {
+      const o = document.createElement("option");
+      o.value = k;
+      o.textContent = PRESETS[mode][k].label;
+      el.preset.appendChild(o);
+    });
+    el.preset.value = PRESETS[mode][lastExam] ? lastExam : "ssc";
+    applyPreset();
+  }
+
+  function applyPreset(){
+    lastExam = el.preset.value;
+    const p = PRESETS[mode][lastExam];
+    el.wIn.value  = p.w;
+    el.hIn.value  = p.h;
+    el.minIn.value = p.min;
+    el.maxIn.value = p.max;
+    el.fitSel.value = p.fit;
+    updateSpecs();
+    if(lastExam === "custom") el.adv.classList.remove("hide");
+    run();
+  }
+
+  function updateSpecs(){
+    const p = PRESETS[mode][lastExam];
+    el.specs.textContent = `${p.w} × ${p.h} px  •  ${p.min}–${p.max} KB  •  JPG`;
+  }
+
+  /* ===================== RENDER ===================== */
+  function renderCanvas(img, w, h, fit){
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    const iw = img.naturalWidth || img.width;
+    const ih = img.naturalHeight || img.height;
+
+    if(fit === "cover"){
+      const s = Math.max(w / iw, h / ih);
+      const dw = iw * s, dh = ih * s;
+      ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    } else {
+      const s = Math.min(w / iw, h / ih);
+      const dw = iw * s, dh = ih * s;
+      ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    }
+    return c;
+  }
+
+  /* ===================== COMPRESSION ===================== */
+  // Sabse acchi quality find karo jisme file maxBytes se choti ho
+  async function bestUnder(canvas, maxBytes){
+    let b = await toBlob(canvas, 1);
+    if(b && b.size <= maxBytes) return {blob:b, quality:1};
+
+    let lo = 0.01, hi = 1, best = null;
+    for(let i = 0; i < 8; i++){
+      const mid = (lo + hi) / 2;
+      const t = await toBlob(canvas, mid);
+      if(!t) break;
+      if(t.size <= maxBytes){ best = {blob:t, quality:mid}; lo = mid; }
+      else hi = mid;
+    }
+    if(!best){
+      const t = await toBlob(canvas, 0.01);
+      best = {blob:t, quality:0.01};
+    }
+    return best;
+  }
+
+  // Target KB range me fit karo (zaroorat padne par dimension auto-adjust)
+  async function fitToRange(img, W, H, fit, minB, maxB){
+    let scale = 1;
+    let best = null;
+
+    // Step 1: max size se neeche laao
+    for(let i = 0; i < 7; i++){
+      const w = Math.max(16, Math.round(W * scale));
+      const h = Math.max(16, Math.round(H * scale));
+      const c = renderCanvas(img, w, h, fit);
+      const r = await bestUnder(c, maxB);
+      if(r.blob && r.blob.size <= maxB){
+        best = {blob:r.blob, w:w, h:h};
+        break;
+      }
+      scale *= 0.8;
+    }
+    if(!best) return null;
+    if(best.blob.size >= minB) return best;
+
+    // Step 2: min size tak pahuchne ke liye thoda bada karo
+    let cur = best;
+    let s = cur.w / W;
+    for(let i = 0; i < 4; i++){
+      s *= 1.25;
+      if(s > 4) break;
+      const w = Math.round(W * s), h = Math.round(H * s);
+      const c = renderCanvas(img, w, h, fit);
+      const r = await bestUnder(c, maxB);
+      if(!r.blob) break;
+      if(r.blob.size > maxB) break;
+      if(r.blob.size > cur.blob.size){
+        cur = {blob:r.blob, w:w, h:h};
+        if(cur.blob.size >= minB) break;
+      } else break;
+    }
+    return cur;
+  }
+
+  /* ===================== MAIN PROCESS ===================== */
+  async function run(){
+    if(!sourceImg) return;
+    if(busy){ pending = true; return; }
+    busy = true;
+
+    el.resultCard.classList.remove("hide");
+    el.info.textContent = "⏳ Processing...";
+    el.dlBtn.disabled = true;
+
+    try{
+      let W = clamp(el.wIn.value, 20, 4000);
+      let H = clamp(el.hIn.value, 20, 4000);
+      let minKB = clamp(el.minIn.value, 1, 5000);
+      let maxKB = clamp(el.maxIn.value, 1, 5000);
+      if(maxKB < minKB){ const t = minKB; minKB = maxKB; maxKB = t; }
+
+      const res = await fitToRange(sourceImg, W, H, el.fitSel.value, minKB*1024, maxKB*1024);
+      if(!res) throw new Error("no result");
+
+      lastRes = res;
+
+      if(previewURL) URL.revokeObjectURL(previewURL);
+      previewURL = URL.createObjectURL(res.blob);
+      el.preview.src = previewURL;
+
+      const kb = res.blob.size / 1024;
+      const ok = kb >= minKB - 0.5 && kb <= maxKB + 0.5;
+      const changed = (res.w !== W || res.h !== H);
+
+      let html = `${ok ? "✅" : "⚠️"} <b>${res.w} × ${res.h} px</b> • <b>${kb.toFixed(1)} KB</b> • JPG`;
+      if(!ok) html += `<br><span style="color:#f5b942">Target range: ${minKB}–${maxKB} KB</span>`;
+      if(changed) html += `<br><span style="color:#f5b942">Dimension auto-adjust hua (target ${W}×${H})</span>`;
+      el.info.innerHTML = html;
+
+      el.dlBtn.disabled = false;
+    }catch(e){
+      el.info.textContent = "❌ Error: dusri image try karein";
+      el.dlBtn.disabled = true;
+    }
+
+    busy = false;
+    if(pending){ pending = false; run(); }
+  }
+
+  /* ===================== FILE LOAD ===================== */
+  function loadFile(file){
+    if(!file){ return; }
+    if(!file.type || file.type.indexOf("image/") !== 0){
+      alert("Sirf image file chunein (JPG / PNG)");
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = function(){
+      sourceImg = img;
+      el.fileInfo.textContent =
+        "Original: " + img.naturalWidth + " × " + img.naturalHeight +
+        " px  •  " + (file.size/1024).toFixed(0) + " KB";
+      URL.revokeObjectURL(url);
+      run();
+    };
+    img.onerror = function(){
+      alert("Image load nahi hui. Dusri file try karein.");
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  }
+
+  /* ===================== EVENTS ===================== */
+  el.tabPhoto.addEventListener("click", function(){ setMode("photo"); });
+  el.tabSign.addEventListener("click", function(){ setMode("signature"); });
+
+  function setMode(m){
+    if(m === mode) return;
+    mode = m;
+    el.tabPhoto.classList.toggle("active", m === "photo");
+    el.tabSign.classList.toggle("active", m === "signature");
+    fillPresets();
+  }
+
+  el.preset.addEventListener("change", applyPreset);
+
+  el.drop.addEventListener("click", function(){ el.file.click(); });
+  el.file.addEventListener("change", function(e){
+    if(e.target.files && e.target.files[0]) loadFile(e.target.files[0]);
+    e.target.value = "";
+  });
+
+  // Drag & Drop (desktop)
+  ["dragenter","dragover"].forEach(function(ev){
+    el.drop.addEventListener(ev, function(e){
+      e.preventDefault(); e.stopPropagation();
+      el.drop.classList.add("over");
+    });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    el.drop.addEventListener(ev, function(e){
+      e.preventDefault(); e.stopPropagation();
+      el.drop.classList.remove("over");
+    });
+  });
+  el.drop.addEventListener("drop", function(e){
+    const dt = e.dataTransfer;
+    if(dt && dt.files && dt.files[0]) loadFile(dt.files[0]);
+  });
+
+  el.advToggle.addEventListener("click", function(){
+    el.adv.classList.toggle("hide");
+  });
+
+  // Advanced inputs -> auto re-process (debounced)
+  let tmr = null;
+  function debouncedRun(){
+    clearTimeout(tmr);
+    tmr = setTimeout(function(){
+      updateSpecs();
+      run();
+    }, 380);
+  }
+  [el.wIn, el.hIn, el.minIn, el.maxIn].forEach(function(i){
+    i.addEventListener("input", debouncedRun);
+  });
+  el.fitSel.addEventListener("change", debouncedRun);
+
+  // Download
+  el.dlBtn.addEventListener("click", function(){
+    if(!lastRes) return;
+    const kb = Math.round(lastRes.blob.size / 1024);
+    const name = mode + "_" + lastExam + "_" + lastRes.w + "x" + lastRes.h + "_" + kb + "kb.jpg";
+    const url = URL.createObjectURL(lastRes.blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 10000);
+  });
+
+  /* ===================== INIT ===================== */
+  fillPresets();
+  el.dlBtn.disabled = true;
+
+})();
+</script>
+</body>
+</html>
+</html>
+</html>
